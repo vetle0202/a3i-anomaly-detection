@@ -396,3 +396,42 @@ show in these sensors, and F1 only once it has started.
 error 50–70 against 0.02 normally). And in ordinary operation from April the
 largest error by far is oil temperature, which follows the summer: much of the
 everyday score is season, not machine. This applies to the KDE too.
+
+## Corrections after reviewing the slides against the notebooks
+
+Christian and Sivert reviewed the deck against the notebooks and found several places
+where the slides overstated or misread what the code produced. All are fixed; they are
+recorded here because the misreadings are instructive.
+
+**"The cheapest threshold warns too late" was wrong.** Raising the threshold never
+buys warning. At 61 and at 110, F1 is 0.3 h late and F3 is 37.8 h early; all 110 does
+is halve the false alarms by giving up F4, which was chance. At 155 we lose F3 too.
+The real point is that the cost model counts a detection the same whether it arrives a
+day early or a day late, so its "4 of 4" hides that two alarms land after the leak has
+started. The slide now says that.
+
+**The chance check on Kelmarsh passed.** 122 detections against about 18 by chance
+means the alarms genuinely sit near the outages. It is the clustering and conditions
+checks that explain them away. Saying "almost nothing survived three checks" misstated
+which check did the work.
+
+**The August bearing case is not a success story.** Notebook 5 is explicit: the hot
+generator bearing on turbine 1 appears *after* the fan overload, not before. It is the
+consequence of the fault, not a warning of it.
+
+**Nothing on Kelmarsh survived all three checks.** The 28th isolated outage is a
+converter fault that hit four turbines within half an hour — a grid event, where an
+alarm two days earlier is coincidence. So the count is 0 of 141, not 1.
+
+**The autoencoder's F1 result needs stating carefully.** At the same false alarm
+budget it reads as 37.5 h of warning on F1 where the KDE is 0.3 h late. But the
+sensitivity table shows the whole thing rests on one alarm at the threshold: at 4.0 it
+is back to 0.3 h late. We report it and explain why we do not count it, rather than
+claiming no model helps.
+
+**Smaller factual slips, now corrected:** the training set is 7,422 ten-minute rows
+from February and March, not "213 days" (that is the whole series) and not 8,640 (that
+is before `dropna`); February's `DV_pressure` standard deviation is about one ninth of
+the February–March figure, not one thousandth; F2 is not obvious by eye; Kelmarsh has
+141 labelled outages, not hundreds; and notebook 7 wrote the failure windows as 23:59
+where notebooks 6 and 8 use 23:50 — same result, now consistent.
