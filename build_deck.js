@@ -149,7 +149,7 @@ s.addText('Cost of every threshold, counting a missed leak as twenty false alarm
 s.addImage({ path: FIG + 'nb6_fig2.png', x: 0.75, y: 1.9, w: 7.4, h: 4.12 });
 s.addText('What the four detections at threshold 61 are worth', { x: 8.5, y: 1.95, w: 4.1, h: 0.4,
   isTextBox: true, margin: 0, fontSize: 15, bold: true, color: C.text1 });
-const leads = [['F1', '18 min late', 'C05621'], ['F2', '23 hours late', 'C05621'],
+const leads = [['F1', '20 min late', 'C05621'], ['F2', '23 hours late', 'C05621'],
                ['F3', '1.5 days early', '2F855A'], ['F4', 'likely chance', '718096']];
 leads.forEach(([lab, val, col], i) => {
   const y = 2.55 + i * 0.62;
@@ -180,7 +180,7 @@ s.addText('Averaging six readings would have fixed a noise problem. It did not, 
   { x: 8.3, y: 3.1, w: 4.3, h: 2.2, isTextBox: true, margin: 0, fontSize: 14, color: C.text2 });
 s.addShape(pres.ShapeType.roundRect, { x: 0.75, y: 5.55, w: 11.8, h: 1.1, rectRadius: 0.06,
   fill: { color: C.background2 }, line: { color: 'E2E8F0', width: 1 }, objectName: 'takeaway' });
-s.addText('We also swapped the density model for a small autoencoder — 186 weights, same data, same training period. At the same budget it matches the KDE everywhere except F1, where one alarm sitting right on the threshold reads as 37 hours of warning. Move the threshold by half a unit and it vanishes. We do not count a result that fragile, but we do report it.',
+s.addText('We also swapped the density model for a small autoencoder — 186 weights, same data, same training period. At the same budget it matches the KDE on F2 and F3, and misses F4 — which the KDE only catches by chance. On F1 it reads as 37 hours of warning, but that rests on one alarm sitting on the threshold: move the threshold by half a unit and it is gone. Too fragile to claim, too relevant to hide.',
   { x: 1.1, y: 5.78, w: 11.1, h: 0.7, isTextBox: true, margin: 0, fontSize: 15, color: C.text2 });
 s.addNotes('A negative result we kept rather than hid. It also answers the obvious question: why only one real warning out of four.');
 

@@ -39,15 +39,17 @@ operation to model.
 we chose it catches three of the four, with a day and a half of warning before one of
 them and none before the other two — the sensors carry no trace of those until they
 begin. Neither a sliding window nor an autoencoder improves on that, which is how we
-know the limit is the data rather than the model. The price is a false alarm roughly
-once a week.
+know the limit is the data rather than the model. The price is a false alarm every two
+weeks at the threshold we chose (12 over the 153-day evaluation period), or one a week
+at the cost minimum.
 
 **Kelmarsh.** On paper it does better: 122 of 141 outages flagged, most of them hours
 in advance. It does not survive scrutiny. Shifting the alarms to random times still
 "catches" about 18; outages arrive in bursts, so one alarm is credited with several,
 and only 50 of the 141 are isolated; and of the 28 isolated outages with an alarm
-before them, 27 happened during a storm or with the turbine already stopped. One is
-left.
+before them, 27 happened during a storm or with the turbine already stopped. The 28th
+was a converter fault that hit four turbines within half an hour, so an alarm two days
+earlier is coincidence. Nothing survives all three checks.
 
 **The lesson.** The method suits faults that develop and move the sensors while they
 do. Most of these outages are protective trips that fire within seconds. What the

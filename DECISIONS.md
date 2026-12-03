@@ -435,3 +435,48 @@ is before `dropna`); February's `DV_pressure` standard deviation is about one ni
 the February–March figure, not one thousandth; F2 is not obvious by eye; Kelmarsh has
 141 labelled outages, not hundreds; and notebook 7 wrote the failure windows as 23:59
 where notebooks 6 and 8 use 23:50 — same result, now consistent.
+
+## A second review pass, a week before the exam
+
+**F1 is 20 minutes late, not 18.** The notebooks print lead times in hours to one
+decimal, so F1 reads as -0.3 h. Rows are ten minutes apart, so the real value is
+-0.3333 h, which is 20 minutes. Reading 0.3 h back as 18 minutes is the wrong
+conversion, and the slide said 18.
+
+**Notebooks 7 and 8 report the same KDE differently, and we keep it that way.**
+Notebook 7 finds threshold 61.70 for a budget of about twenty false alarms and reports
+3 detections; notebook 8 finds 60.44 and reports 4. The scores are identical. The only
+alarm inside F4's window is at 2020-07-14 02:20 with a score of 61.35, so the two
+searches stop on either side of it. Rather than align the searches we explain the
+split, because it is independent evidence that the F4 detection hangs on a single
+marginal alarm — the same conclusion notebook 6 reaches from the chance calculation.
+
+**The autoencoder differs from the KDE on F4 as well as F1.** At the matched budget
+the KDE detects four and the autoencoder three: it misses F4, which the KDE catches
+only by chance. Saying it "matches everywhere except F1" was too neat.
+
+**README was left behind by the slide corrections.** It still said one Kelmarsh
+outage was unexplained, and quoted the false alarm rate at the cost minimum while
+talking about the threshold we actually chose. At 110 it is 12 false alarms over the
+153-day evaluation period, roughly one a fortnight; the one-a-week figure belongs
+to 61.
+
+## Reproducibility note on the Kelmarsh scores
+
+Re-running notebook 5 on a different machine gives a `kelmarsh_scores.csv` that is not
+byte-identical to the committed one. 39 of 313,440 values differ, all in January to
+March, most by less than 1e-4 and two by 75 and 46.
+
+They are all points far outside the training region, where the kernel density
+underflows and the log of it is dominated by rounding. Small differences in BLAS or
+library version move them. Everything else matches to 1e-13, and the MetroPT
+autoencoder scores match to 1e-13 throughout.
+
+It changes nothing. Not one of the 313,440 values crosses the threshold of 16 that
+notebook 6 uses, so the detection count, the chance checks and the conditions
+breakdown are identical. We checked rather than assumed, because a reviewer re-running
+the notebook will see a different file and should know why.
+
+`score_turbine` is deterministic by construction: the scaler, the training matrix and
+the 5000-row sample are all built inside the function, and the sample is drawn from a
+freshly seeded generator, so the turbines do not share state.
