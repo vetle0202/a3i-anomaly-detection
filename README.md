@@ -36,12 +36,11 @@ operation to model.
 ## What we found
 
 **MetroPT.** The detector separates the leaks that build up slowly. At the threshold
-we chose it catches three of the four, with a day and a half of warning before one of
-them and none before the other two — the sensors carry no trace of those until they
-begin. Neither a sliding window nor an autoencoder improves on that, which is how we
-know the limit is the data rather than the model. The price is a false alarm every two
-weeks at the threshold we chose (12 over the 153-day evaluation period), or one a week
-at the cost minimum.
+we chose it catches three of the four: F3 two days before it starts, F2 twelve minutes
+before, and F1 twenty minutes after. Only F3 gives warning anyone could act on. Neither
+a sliding window nor an autoencoder improves on that, which is how we know the limit is
+the data rather than the model. The price is a false alarm every two weeks (12 over the
+153-day evaluation period), or one a week at the cost minimum.
 
 **Kelmarsh.** On paper it does better: 122 of 141 outages flagged, most of them hours
 in advance. It does not survive scrutiny. Shifting the alarms to random times still

@@ -480,3 +480,38 @@ the notebook will see a different file and should know why.
 `score_turbine` is deterministic by construction: the scaler, the training matrix and
 the 5000-row sample are all built inside the function, and the sample is drawn from a
 freshly seeded generator, so the turbines do not share state.
+
+## The failure windows were whole days, and that was wrong
+
+Until 7 December the failure list in notebooks 1, 4, 6, 7 and 8 rounded each leak to
+whole days. The company's own failure table, in `data/Data Description_Metro.pdf`
+inside the dataset archive, gives start and end times:
+
+| | reported start | reported end | what we had written |
+|---|---|---|---|
+| F1 | 18 Apr 00:00 | 18 Apr 23:59 | the same |
+| F2 | 29 May 23:30 | 30 May 06:00 | 29 May 00:00 to 30 May 23:50 |
+| F3 | 5 Jun 10:00 | 7 Jun 14:30 | 5 Jun 00:00 to 7 Jun 23:50 |
+| F4 | 15 Jul 14:30 | 15 Jul 19:00 | 15 Jul 00:00 to 15 Jul 23:50 |
+
+**It was not harmless.** Warning time is measured from the start of the failure, so
+moving F2's start back to midnight turned an alarm at 23:20 — ten minutes before the
+leak — into "23.3 hours late". That number was on a slide, and it described our
+rounding rather than the detector.
+
+With the reported times, at the threshold we chose: F1 is still 20 minutes late, F2 is
+12 minutes early, and F3 gains ten hours, from 37.8 to 47.8. Detections and false
+alarm counts are unchanged, because the alarms themselves never moved.
+
+The share of each window scoring above the 99th percentile of normal changes a great
+deal, because the windows are now the length of the actual leak rather than a padded
+day: F1 99 %, F2 95 % (was 14 %), F3 100 % (was 83 %), F4 still 0 %.
+
+**F3 is fragile and we should say so first.** Its 47.8 hours sit inside a lead window
+of 48 hours, twelve minutes from the edge. Shorten the lead to 24 hours and the
+detection disappears.
+
+**Why we had it wrong.** The first notebook shaded whole days on a plot, where the
+rounding does not matter, and the later notebooks copied that list instead of going
+back to the documentation. The lesson is that a label is data too: we read the sensor
+file carefully and took the labels from a plot caption.
