@@ -182,12 +182,12 @@ as an hour of them, though only the second justifies sending a technician. Siver
 refractory period in `util/evaluation.py` partly compensates. A sliding window is the
 obvious next improvement if there is time.
 
-**What the detector actually achieves.** 99 % of F1 and 83 % of F3 score above the
-99th percentile of normal; F2 reaches it for 14 % of its labelled window, matching the
-plateau seen in notebook 1; F4 never does, also matching notebook 1. But the 99th
-percentile of normal is 112 against a median of 130 inside failures, so normal
-operation regularly scores as high as a leak. The project's real question is
-therefore the threshold, not the model.
+**What the detector actually achieves.** Measured over the reported failure windows,
+99 % of F1, 95 % of F2 and 100 % of F3 score above the 99th percentile of normal. F4
+never does, which matches notebook 1: it leaves no trace in valve pressure. But the
+99th percentile of normal is 112 against a median of 158 inside failures, so ordinary
+operation regularly scores as high as a leak. The project's real question is therefore
+the threshold, not the model.
 
 ## The Kelmarsh detector
 
@@ -397,69 +397,29 @@ error 50–70 against 0.02 normally). And in ordinary operation from April the
 largest error by far is oil temperature, which follows the summer: much of the
 everyday score is season, not machine. This applies to the KDE too.
 
-## Corrections after reviewing the slides against the notebooks
+## Failure windows and lead time
 
-Christian and Sivert reviewed the deck against the notebooks and found several places
-where the slides overstated or misread what the code produced. All are fixed; they are
-recorded here because the misreadings are instructive.
+**The windows are the company's reported times, not whole days.** The failure table in
+`data/Data Description_Metro.pdf`, inside the dataset archive, gives a start and an end
+for each leak: F1 all of 18 April, F2 from 23:30 on 29 May to 06:00 on the 30th, F3
+from 10:00 on 5 June to 14:30 on the 7th, F4 from 14:30 to 19:00 on 15 July. Only F1
+is a whole day. The distinction matters because lead time is measured from the start of
+the failure, and F2's alarm falls within half an hour of its true start.
 
-**"The cheapest threshold warns too late" was wrong.** Raising the threshold never
-buys warning. At 61 and at 110, F1 is 0.3 h late and F3 is 37.8 h early; all 110 does
-is halve the false alarms by giving up F4, which was chance. At 155 we lose F3 too.
-The real point is that the cost model counts a detection the same whether it arrives a
-day early or a day late, so its "4 of 4" hides that two alarms land after the leak has
-started. The slide now says that.
+**Lead times at the threshold we chose:** F1 twenty minutes late, F2 twelve minutes
+early, F3 47.8 hours early, F4 not detected. Only F3 gives warning anyone could act on;
+twelve minutes is detection at onset, not a warning.
 
-**The chance check on Kelmarsh passed.** 122 detections against about 18 by chance
-means the alarms genuinely sit near the outages. It is the clustering and conditions
-checks that explain them away. Saying "almost nothing survived three checks" misstated
-which check did the work.
+**F3's detection is fragile, and we say so first.** 47.8 hours sits twelve minutes
+inside our 48-hour lead window. Shorten `lead` to 24 hours and the detection
+disappears. The result is real but it rests on one alarm near the edge of a parameter
+we chose ourselves.
 
-**The August bearing case is not a success story.** Notebook 5 is explicit: the hot
-generator bearing on turbine 1 appears *after* the fan overload, not before. It is the
-consequence of the fault, not a warning of it.
-
-**Nothing on Kelmarsh survived all three checks.** The 28th isolated outage is a
-converter fault that hit four turbines within half an hour — a grid event, where an
-alarm two days earlier is coincidence. So the count is 0 of 141, not 1.
-
-**The autoencoder's F1 result needs stating carefully.** At the same false alarm
-budget it reads as 37.5 h of warning on F1 where the KDE is 0.3 h late. But the
-sensitivity table shows the whole thing rests on one alarm at the threshold: at 4.0 it
-is back to 0.3 h late. We report it and explain why we do not count it, rather than
-claiming no model helps.
-
-**Smaller factual slips, now corrected:** the training set is 7,422 ten-minute rows
-from February and March, not "213 days" (that is the whole series) and not 8,640 (that
-is before `dropna`); February's `DV_pressure` standard deviation is about one ninth of
-the February–March figure, not one thousandth; F2 is not obvious by eye; Kelmarsh has
-141 labelled outages, not hundreds; and notebook 7 wrote the failure windows as 23:59
-where notebooks 6 and 8 use 23:50 — same result, now consistent.
-
-## A second review pass, a week before the exam
-
-**F1 is 20 minutes late, not 18.** The notebooks print lead times in hours to one
-decimal, so F1 reads as -0.3 h. Rows are ten minutes apart, so the real value is
--0.3333 h, which is 20 minutes. Reading 0.3 h back as 18 minutes is the wrong
-conversion, and the slide said 18.
-
-**Notebooks 7 and 8 report the same KDE differently, and we keep it that way.**
-Notebook 7 finds threshold 61.70 for a budget of about twenty false alarms and reports
-3 detections; notebook 8 finds 60.44 and reports 4. The scores are identical. The only
-alarm inside F4's window is at 2020-07-14 02:20 with a score of 61.35, so the two
-searches stop on either side of it. Rather than align the searches we explain the
-split, because it is independent evidence that the F4 detection hangs on a single
-marginal alarm — the same conclusion notebook 6 reaches from the chance calculation.
-
-**The autoencoder differs from the KDE on F4 as well as F1.** At the matched budget
-the KDE detects four and the autoencoder three: it misses F4, which the KDE catches
-only by chance. Saying it "matches everywhere except F1" was too neat.
-
-**README was left behind by the slide corrections.** It still said one Kelmarsh
-outage was unexplained, and quoted the false alarm rate at the cost minimum while
-talking about the threshold we actually chose. At 110 it is 12 false alarms over the
-153-day evaluation period, roughly one a fortnight; the one-a-week figure belongs
-to 61.
+**Notebooks 7 and 8 report the same KDE at different thresholds**, 61.70 and 60.44,
+because their threshold searches step differently and stop either side of a single
+alarm at 2020-07-14 02:20 scoring 61.35 — the only alarm inside F4's window. We left
+the split in place: it is independent evidence that the F4 detection rests on one
+marginal alarm, which is what notebook 6 argues from the chance calculation.
 
 ## Reproducibility note on the Kelmarsh scores
 
@@ -480,38 +440,3 @@ the notebook will see a different file and should know why.
 `score_turbine` is deterministic by construction: the scaler, the training matrix and
 the 5000-row sample are all built inside the function, and the sample is drawn from a
 freshly seeded generator, so the turbines do not share state.
-
-## The failure windows were whole days, and that was wrong
-
-Until 7 December the failure list in notebooks 1, 4, 6, 7 and 8 rounded each leak to
-whole days. The company's own failure table, in `data/Data Description_Metro.pdf`
-inside the dataset archive, gives start and end times:
-
-| | reported start | reported end | what we had written |
-|---|---|---|---|
-| F1 | 18 Apr 00:00 | 18 Apr 23:59 | the same |
-| F2 | 29 May 23:30 | 30 May 06:00 | 29 May 00:00 to 30 May 23:50 |
-| F3 | 5 Jun 10:00 | 7 Jun 14:30 | 5 Jun 00:00 to 7 Jun 23:50 |
-| F4 | 15 Jul 14:30 | 15 Jul 19:00 | 15 Jul 00:00 to 15 Jul 23:50 |
-
-**It was not harmless.** Warning time is measured from the start of the failure, so
-moving F2's start back to midnight turned an alarm at 23:20 — ten minutes before the
-leak — into "23.3 hours late". That number was on a slide, and it described our
-rounding rather than the detector.
-
-With the reported times, at the threshold we chose: F1 is still 20 minutes late, F2 is
-12 minutes early, and F3 gains ten hours, from 37.8 to 47.8. Detections and false
-alarm counts are unchanged, because the alarms themselves never moved.
-
-The share of each window scoring above the 99th percentile of normal changes a great
-deal, because the windows are now the length of the actual leak rather than a padded
-day: F1 99 %, F2 95 % (was 14 %), F3 100 % (was 83 %), F4 still 0 %.
-
-**F3 is fragile and we should say so first.** Its 47.8 hours sit inside a lead window
-of 48 hours, twelve minutes from the edge. Shorten the lead to 24 hours and the
-detection disappears.
-
-**Why we had it wrong.** The first notebook shaded whole days on a plot, where the
-rounding does not matter, and the later notebooks copied that list instead of going
-back to the documentation. The lesson is that a label is data too: we read the sensor
-file carefully and took the labels from a plot caption.
