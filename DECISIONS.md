@@ -292,12 +292,12 @@ than one alarm. Rejected: quantile-spaced thresholds, which are harder to read o
 a plot.
 
 **MetroPT threshold: 110, not the cost minimum of 61.** At 1 : 20 the minimum is 61
-(4 of 4 caught, 22 false alarms), but it catches F4 with a single alarm 22 hours
+(4 of 4 caught, 22 false alarms), but it catches F4 with a single alarm 36 hours
 early and nothing inside F4's own window. At one false alarm per 7 days, a random
-alarm lands in F4's 3-day window 0.43 times on average, so that detection is
+alarm lands in F4's 2.2-day window 0.31 times on average, so that detection is
 indistinguishable from luck. With F4 set aside, the cheapest threshold is 155
 (3 caught, 7 false alarms), but there no failure is warned about in advance. F3's
-day and a half of warning rests on one alarm that scores 115. Following our "err low"
+two days of warning rest on one alarm that scores 115. Following our "err low"
 rule, 110 keeps that warning for 5 more false alarms: 3 caught, 12 false alarms in
 153 days. Rejected: 61 (pays for a coin-flip), 155 (cheapest, but useless as a
 warning).
@@ -380,20 +380,21 @@ normal operation).
 30; a separate 100-epoch run levelled off by 50 and changed no result. Three seeds
 give identical shares of each failure above the 99th percentile of normal.
 
-**Result: the same detector by another route.** 99 / 14 / 83 / 0 % of F1–F4 above
+**Result: the same detector by another route.** 99 / 95 / 100 / 0 % of F1–F4 above
 the line, exactly as the KDE. At the same budget of 22 false alarms: same F2 and F3,
 F4 not caught (the KDE's catch was chance anyway), and F1 warned 37.5 h ahead
 instead of 20 minutes late. That F1 warning is one alarm scoring 3.78 against a
-threshold of 3.42, gone at 4, and a random alarm lands in a 3-day window 0.43 times
-at this rate, so we do not count it. It does come back with 100 epochs, so it is
+threshold of 3.42, gone at 4, and a random alarm lands in F1's own 3-day window
+0.43 times at this rate, so we do not count it. It does come back with 100 epochs, so it is
 worth a second look if there is time.
 
 **Why we keep the KDE.** Same job, one parameter, no random seed. Together with
-notebook 7 this says the limits are in the data, not the model: F2 and F4 do not
-show in these sensors, and F1 only once it has started.
+notebook 7 this says the limits are in the data, not the model: F4 does not show
+in these sensors, and F1 only once it has started.
 
-**What the autoencoder adds: per-sensor error.** F1 and F3 are DV_pressure (squared
-error 50–70 against 0.02 normally). And in ordinary operation from April the
+**What the autoencoder adds: per-sensor error.** F1, F2 and F3 are DV_pressure
+(squared error 50–70 against 0.02 normally); F4 is the exception, with its largest
+error in oil temperature. And in ordinary operation from April the
 largest error by far is oil temperature, which follows the summer: much of the
 everyday score is season, not machine. This applies to the KDE too.
 
